@@ -1381,27 +1381,25 @@ class PrometheusLogger(CustomLogger):
                     if isinstance(cached_tokens, int):
                         provider_cache_read_tokens = cached_tokens
 
-        if provider_cache_read_tokens > 0:
-            _labels = prometheus_label_factory(
-                supported_enum_labels=self.get_labels_for_metric(
-                    metric_name="litellm_provider_cache_read_input_tokens_metric"
-                ),
-                enum_values=enum_values,
-            )
-            self.litellm_provider_cache_read_input_tokens_metric.labels(**_labels).inc(
-                provider_cache_read_tokens
-            )
+            if provider_cache_read_tokens > 0:
+                PrometheusLogger._inc_labeled_counter(
+                    self,
+                    self.litellm_provider_cache_read_input_tokens_metric,
+                    "litellm_provider_cache_read_input_tokens_metric",
+                    enum_values,
+                    label_context=label_context,
+                    amount=float(provider_cache_read_tokens),
+                )
 
-        if provider_cache_creation_tokens > 0:
-            _labels = prometheus_label_factory(
-                supported_enum_labels=self.get_labels_for_metric(
-                    metric_name="litellm_provider_cache_creation_input_tokens_metric"
-                ),
-                enum_values=enum_values,
-            )
-            self.litellm_provider_cache_creation_input_tokens_metric.labels(
-                **_labels
-            ).inc(provider_cache_creation_tokens)
+            if provider_cache_creation_tokens > 0:
+                PrometheusLogger._inc_labeled_counter(
+                    self,
+                    self.litellm_provider_cache_creation_input_tokens_metric,
+                    "litellm_provider_cache_creation_input_tokens_metric",
+                    enum_values,
+                    label_context=label_context,
+                    amount=float(provider_cache_creation_tokens),
+                )
 
     async def _increment_remaining_budget_metrics(
         self,
