@@ -1374,7 +1374,8 @@ class PrometheusLogger(CustomLogger):
                 provider_cache_creation_tokens = _write
 
             # Fallback to prompt_tokens_details.cached_tokens (common normalization point).
-            if provider_cache_read_tokens == 0:
+            # Only fallback when the explicit field is genuinely absent (None).
+            if _read is None:
                 prompt_details = usage_obj.get("prompt_tokens_details")
                 if isinstance(prompt_details, dict):
                     cached_tokens = prompt_details.get("cached_tokens")
